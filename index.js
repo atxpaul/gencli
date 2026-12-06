@@ -1,22 +1,27 @@
 #!/usr/bin/env node
 
-const init = require('./utils/init');
-const cli=require('./utils/cli');
-const generate=require('./utils/generate')
-const log = require('./utils/log')
+import process from 'node:process';
+import { CancelledPrompt } from './utils/ask.js';
+import { cli } from './utils/cli.js';
+import { generate } from './utils/generate.js';
+import { init } from './utils/init.js';
+import { log } from './utils/log.js';
 
+const { input, flags } = cli;
 
-const input = cli.input;
-const flags = cli.flags;
-const {clear,debug} = flags;
+if (input.includes('help')) cli.showHelp(0);
 
-
-(async()=>{
-    init({clear});
-    input.includes('help') && cli.showHelp(0);
+try {
+    init(flags);
     await generate();
-
-    debug && log(flags);
-
-    
-})();
+    if (flags.debug) log(flags);
+} catch (error) {
+    if (error instanceof CancelledPrompt) {
+        console.error('Generation cancelled.');
+        process.exitCode = 130;
+    } else {
+        console.error(error instanceof Error ? error.message : error);
+        if (flags.debug) console.error(error);
+        process.exitCode = 1;
+    }
+}

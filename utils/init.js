@@ -1,17 +1,9 @@
-const welcome = require('cli-welcome')
-const pkg=require('./../package.json')
-const unhandled=require('cli-handle-unhandled')
+import process from 'node:process';
+import chalk from 'chalk';
+import pkg from '../package.json' with { type: 'json' };
 
-module.exports=({clear=true})=>{
-    unhandled();
-    welcome({
-        title:'gencli for generating node CLI',
-        tagLine:'by AtxPaul',
-        description: pkg.description,
-        version:pkg.version,
-        bgColor:'#6cc24a',
-        color:'#000000',
-        bold:true,
-        clear,
-    })
+export function init({ clear = true }) {
+    if (clear && process.stdout.isTTY) console.clear();
+    const title = chalk.bgHex('#6cc24a').black.bold(' gencli for generating node CLI ');
+    console.log(`\n${title} v${pkg.version} ${chalk.dim('by AtxPaul')}\n${chalk.dim(pkg.description)}\n`);
 }

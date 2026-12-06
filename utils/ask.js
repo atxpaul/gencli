@@ -1,45 +1,33 @@
-const fs =require('fs');
-const path=require('path');
-const {Input}=require('enquirer');
-const to=require('await-to-js').default;
-const handleError=require('cli-handle-error');
-const shouldCancel=require('cli-should-cancel');
-const {Store}=require('data-store');
+import { fileURLToPath } from 'node:url';
+import dataStore from 'data-store';
+import enquirer from 'enquirer';
 
-module.exports=async({name,message,hint,initial})=>{
-    let history=false;
-    if (!initial&&name!==`name`&& name!==`command` && name!==`description`){
-        history={
-            autosave:true,
-            store:new Store({
-                path:path.join(__dirname,`/../.history/${name}.json`),
-            })
+class Input extends enquirer.Input {
+    async close() {
+        try {
+            await super.close();
+        } catch (error) {
+            // Ctrl+C can close Node's readline before Enquirer pauses it.
+            if (!this.state.cancelled || error.code !== 'ERR_USE_AFTER_CLOSE') throw error;
         }
     }
-    const [err,response]= await to(
-        new Input({
-            name,
-            message,
-            hint,
-            initial,
-            history,
-            validate(value,state){
-                if(state&&state.name===`command`) return true;
-                if(state&&state.name===`name`){
-                    if (fs.existsSync(value)){
-                        return `Directory already exists: ./${value}`
-                    } else{
-                        return true;
-                    }
-                }
-                return !value ? `Please add a value` : true;
-            }
-        })
-        .on(`cancel`,()=>shouldCancel())
-        .run()
-    );
-
-    handleError(`INPUT`,err);
-
-    return response
 }
+
+export async function ask({ name, message, hint, initial, validate, remember = false }) {
+    const history = remember ? {
+        autosave: true,
+        store: new dataStore.Store({
+            path: fileURLToPath(new URL(`../.history/${name}.json`, import.meta.url)),
+        }),
+    } : undefined;
+    const prompt = new Input({ name, message, hint, initial, validate, history });
+
+    try {
+        return await prompt.run();
+    } catch (error) {
+        if (!prompt.state.cancelled) throw error;
+        throw new CancelledPrompt();
+    }
+}
+
+export class CancelledPrompt extends Error {}

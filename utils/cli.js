@@ -1,45 +1,22 @@
-const meow = require('meow');
-const meowHelp = require('cli-meow-help')
-const {green, yellow, cyan, dim} = require('chalk');
+import meow from 'meow';
 
-const flags={
-    clear:{
-        type:'boolean',
-        default: true,
-        alias:'c',
-        desc:`Clears the console`
+export const cli = meow(`
+    Usage
+      $ gencli
+
+    Options
+      -c, --clear     Clear the console (default: true)
+      -d, --debug     Print debug info
+      -h, --help      Print help
+      -v, --version   Print the version
+`, {
+    importMeta: import.meta,
+    description: false,
+    allowUnknownFlags: true,
+    flags: {
+        clear: { type: 'boolean', default: true, shortFlag: 'c' },
+        debug: { type: 'boolean', default: false, shortFlag: 'd' },
+        help: { type: 'boolean', shortFlag: 'h' },
+        version: { type: 'boolean', shortFlag: 'v' },
     },
-    debug: {
-        type:'boolean',
-        default: false,
-        alias: 'd',
-        desc:`Prints debug info`
-    },
-    version: {
-        type:'boolean',
-        default: false,
-        alias: 'v',
-        desc:`Prints the version`
-    }};
-
-const commands={
-    help: {
-        desc:`Print the help info`
-    }
-};
-
-const helpText = meowHelp({
-    name:`ncli`,
-    flags,
-    commands
-})
-
-const options = {
-    inferType:true,
-    description:false,
-    hardRejection: false,
-    flags
-}
-
-module.exports = meow(helpText, options);
-
+});
