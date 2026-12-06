@@ -1,12 +1,5 @@
-const alert = require('atx-alerts');
+import chalk from 'chalk';
 
-module.exports=(info)=>{
-    alert({
-        type:`warning`,
-        name:`DEBUG LOG`,
-        msg:``
-    })
-    console.log(info);
-    console.log();
-
+export function log(info) {
+    console.log(`\n${chalk.yellow.inverse(' DEBUG LOG ')}\n`, info, '\n');
 }
